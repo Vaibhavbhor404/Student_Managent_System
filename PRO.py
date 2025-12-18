@@ -1,17 +1,19 @@
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox,Toplevel
 from pymongo import MongoClient
 import gridfs
 from PIL import Image, ImageTk
-
-client = MongoClient("mongodb://localhost:27017/")
+from dotenv import *
+import os
+load_dotenv()
+client = MongoClient(os.getenv("URL"))
 db = client["college_db"]
 collection = db["students"]
 fs = gridfs.GridFS(db)
 
 root = tk.Tk()
 root.title("Student Management System")
-root.geometry("820x560")
+root.geometry("600x560")
 root.configure(bg="#eef2f7")
 root.resizable(False, False)
 
@@ -88,6 +90,7 @@ def retrieve_student():
     photo = ImageTk.PhotoImage(img)
     photo_label.config(image=photo)
     photo_label.image = photo
+    # os.remove("temp.jpg")
 
 
 def clear_fields():
@@ -97,6 +100,25 @@ def clear_fields():
     combo_year.set("")
     combo_div.set("")
     photo_label.config(image="")
+
+def configuration():
+
+
+    def getCred():        
+        set_key(".env","NAME","mongodb://localhosfjbjsfhjbsffjdst:27017/")
+        load_dotenv()
+        newUrlS=entryURL.get()
+        set_key(".env","URL",newUrlS)
+    # print(os.getenv("NAME"))
+    configWindow=Toplevel(root)
+    configWindow.config(background="white")
+    configWindow.title("Configuration window")
+    configWindow.geometry("400x200")
+    ttk.Label(configWindow,text="URL( Localhost or Cluster) :").grid(row=0,column=0)
+    entryURL=ttk.Entry(configWindow)
+    entryURL.grid(row=0,column=1)
+    ttk.Button(configWindow,text="Save",command=getCred).grid(row=2,column=1)
+
 
 header = ttk.Label(root, text="  Student Management System", style="Header.TLabel", anchor="w")
 header.pack(fill="x", ipady=10)
@@ -157,7 +179,8 @@ btn_frame.grid(row=7, column=0, columnspan=2, pady=15)
 
 ttk.Button(btn_frame, text="Save", command=save_student).grid(row=0, column=0, padx=6)
 ttk.Button(btn_frame, text="Retrieve", command=retrieve_student).grid(row=0, column=1, padx=6)
-ttk.Button(btn_frame, text="Clear", command=clear_fields).grid(row=0, column=2, padx=6)
+ttk.Button(btn_frame, text="Clear", command=clear_fields).grid(row=1, column=0, padx=6,pady=10)
+ttk.Button(btn_frame, text="Configure", command=configuration).grid(row=1, column=1, padx=6,pady=10)
 
 card_photo = ttk.Frame(content, style="Card.TFrame", padding=20)
 card_photo.grid(row=0, column=1, padx=10, pady=10, sticky="n")
