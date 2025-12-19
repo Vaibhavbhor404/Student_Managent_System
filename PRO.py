@@ -105,7 +105,6 @@ def configuration():
 
 
     def getCred():        
-        set_key(".env","NAME","mongodb://localhosfjbjsfhjbsffjdst:27017/")
         load_dotenv()
         newUrlS=entryURL.get()
         set_key(".env","URL",newUrlS)
