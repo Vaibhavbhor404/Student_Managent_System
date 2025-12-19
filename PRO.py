@@ -1,12 +1,14 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox,Toplevel
 from pymongo import MongoClient
+from pymongo.server_api import ServerApi
 import gridfs
 from PIL import Image, ImageTk
 from dotenv import *
 import os
 load_dotenv()
-client = MongoClient(os.getenv("URL"))
+# client = MongoClient(os.getenv("URL"))
+client = MongoClient("mongodb+srv://vaibhavbhor472_db_user:SCKnMCs5CbG8z3SK@cluster0.w22bxkh.mongodb.net/?appName=Cluster0", server_api=ServerApi('1'))
 db = client["college_db"]
 collection = db["students"]
 fs = gridfs.GridFS(db)
@@ -107,16 +109,19 @@ def configuration():
     def getCred():        
         load_dotenv()
         newUrlS=entryURL.get()
-        set_key(".env","URL",newUrlS)
+        if " " in newUrlS:
+            messagebox.showerror("Error", "Please fill all fields")
+        else:
+            set_key(".env","URL",newUrlS)
     # print(os.getenv("NAME"))
     configWindow=Toplevel(root)
     configWindow.config(background="white")
     configWindow.title("Configuration window")
-    configWindow.geometry("400x200")
+    configWindow.geometry("400x80")
     ttk.Label(configWindow,text="URL( Localhost or Cluster) :").grid(row=0,column=0)
-    entryURL=ttk.Entry(configWindow)
+    entryURL=ttk.Entry(configWindow,width=30)
     entryURL.grid(row=0,column=1)
-    ttk.Button(configWindow,text="Save",command=getCred).grid(row=2,column=1)
+    ttk.Button(configWindow,text="Save",command=getCred).grid(row=2,column=1,pady=7)
 
 
 header = ttk.Label(root, text="  Student Management System", style="Header.TLabel", anchor="w")
