@@ -8,7 +8,7 @@ from dotenv import *
 import os
 load_dotenv()
 # client = MongoClient(os.getenv("URL"))
-client = MongoClient("mongodb+srv://vaibhavbhor472_db_user:SCKnMCs5CbG8z3SK@cluster0.w22bxkh.mongodb.net/?appName=Cluster0", server_api=ServerApi('1'))
+client = MongoClient(os.getenv("URL"), server_api=ServerApi('1'))
 db = client["college_db"]
 collection = db["students"]
 fs = gridfs.GridFS(db)
@@ -104,24 +104,47 @@ def clear_fields():
     photo_label.config(image="")
 
 def configuration():
+    
+    def getCred(): 
 
+        
 
-    def getCred():        
         load_dotenv()
-        newUrlS=entryURL.get()
-        if " " in newUrlS:
-            messagebox.showerror("Error", "Please fill all fields")
-        else:
-            set_key(".env","URL",newUrlS)
+        # newUrlS=entryURL.get()
+        # if " " in newUrlS:
+        #     messagebox.showerror("Error", "Please fill all fields")
+        # else:
+        #     set_key(".env","URL",newUrlS)
+        if serverChoices.get()=="Use Localhost":
+            set_key(".env","URL","mongodb://localhost:27017/")
+            messagebox.showinfo("Information","localhost has been selected as a server",parent=configWindow)
+        elif serverChoices.get()=="User online cluster":
+            # messagebox.showinfo("Information","Online cluster selected as a new option",)
+            def changeToMongoUrl():
+                newMongoUrl=entryURL.get()
+                # print(entryURL.get())
+                set_key(".env","URL",newMongoUrl)
+                messagebox.showinfo("Information","MongoDB URL updated successfully",parent=configWindow)
+
+            ttk.Label(configWindow,text="Cluster URL :").grid(row=1,column=0,pady=10)
+            entryURL=ttk.Entry(configWindow,width=30)
+            entryURL.grid(row=1,column=1,pady=10)
+            updateBtn=ttk.Button(configWindow,text="Update URL",command=changeToMongoUrl)
+            updateBtn.grid(row=1,column=2,pady=10,padx=5,ipady=4)
+            saveBtn.grid(row=4,column=1,pady=8)
+            # set_key(".env","URL","mongodb://localhost:27017/")
     # print(os.getenv("NAME"))
     configWindow=Toplevel(root)
     configWindow.config(background="white")
     configWindow.title("Configuration window")
-    configWindow.geometry("400x80")
-    ttk.Label(configWindow,text="URL( Localhost or Cluster) :").grid(row=0,column=0)
-    entryURL=ttk.Entry(configWindow,width=30)
-    entryURL.grid(row=0,column=1)
-    ttk.Button(configWindow,text="Save",command=getCred).grid(row=2,column=1,pady=7)
+    configWindow.geometry("500x150")
+    ttk.Label(configWindow,text="URL ").grid(row=0,column=0,sticky="w")
+    # entryURL=ttk.Entry(configWindow,width=30)
+    # entryURL.grid(row=0,column=1)
+    serverChoices=ttk.Combobox(configWindow,values=["Use Localhost","User online cluster"],state="readonly")
+    serverChoices.grid(row=0,column=1,sticky="w")
+    saveBtn=ttk.Button(configWindow,text="Save",command=getCred)
+    saveBtn.grid(row=2,column=1,pady=7)
 
 
 header = ttk.Label(root, text="  Student Management System", style="Header.TLabel", anchor="w")
