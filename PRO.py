@@ -8,7 +8,13 @@ from dotenv import *
 import os
 load_dotenv()
 # client = MongoClient(os.getenv("URL"))
-client = MongoClient(os.getenv("URL"), server_api=ServerApi('1'))
+try:
+    client = MongoClient(os.getenv("URL"), server_api=ServerApi('1'))
+except:
+    messagebox.showerror("Error","Internet not avilable")
+    # client = MongoClient("mongodb://localhost://27017/", server_api=ServerApi('1'))
+    set_key(".env","URL","mongodb://localhost:27017/")
+
 db = client["college_db"]
 collection = db["students"]
 fs = gridfs.GridFS(db)
@@ -110,16 +116,10 @@ def configuration():
         
 
         load_dotenv()
-        # newUrlS=entryURL.get()
-        # if " " in newUrlS:
-        #     messagebox.showerror("Error", "Please fill all fields")
-        # else:
-        #     set_key(".env","URL",newUrlS)
         if serverChoices.get()=="Use Localhost":
             set_key(".env","URL","mongodb://localhost:27017/")
             messagebox.showinfo("Information","localhost has been selected as a server",parent=configWindow)
         elif serverChoices.get()=="User online cluster":
-            # messagebox.showinfo("Information","Online cluster selected as a new option",)
             def changeToMongoUrl():
                 newMongoUrl=entryURL.get()
                 # print(entryURL.get())
@@ -139,10 +139,9 @@ def configuration():
     configWindow.title("Configuration window")
     configWindow.geometry("500x150")
     ttk.Label(configWindow,text="URL ").grid(row=0,column=0,sticky="w")
-    # entryURL=ttk.Entry(configWindow,width=30)
-    # entryURL.grid(row=0,column=1)
     serverChoices=ttk.Combobox(configWindow,values=["Use Localhost","User online cluster"],state="readonly")
     serverChoices.grid(row=0,column=1,sticky="w")
+    serverChoices.set("Select server")
     saveBtn=ttk.Button(configWindow,text="Save",command=getCred)
     saveBtn.grid(row=2,column=1,pady=7)
 
@@ -178,7 +177,7 @@ entry_name.grid(row=1, column=1, pady=6)
 
 label_course = ttk.Label(card_form, text="Course")
 label_course.grid(row=2, column=0, sticky="w", pady=6)
-combo_course = ttk.Combobox(card_form, values=["BCA", "MCA", "BSc", "MSc"], width=26, state="readonly")
+combo_course = ttk.Combobox(card_form, values=["BCA", "MCA", "Btech", "Mtech"], width=26, state="readonly")
 combo_course.grid(row=2, column=1, pady=6)
 
 label_year = ttk.Label(card_form, text="Year")
@@ -188,7 +187,7 @@ combo_year.grid(row=3, column=1, pady=6)
 
 label_div = ttk.Label(card_form, text="Division")
 label_div.grid(row=4, column=0, sticky="w", pady=6)
-combo_div = ttk.Combobox(card_form, values=["A", "B", "C"], width=26, state="readonly")
+combo_div = ttk.Combobox(card_form, values=["A", "B"], width=26, state="readonly")
 combo_div.grid(row=4, column=1, pady=6)
 
 label_mobile = ttk.Label(card_form, text="Mobile")
